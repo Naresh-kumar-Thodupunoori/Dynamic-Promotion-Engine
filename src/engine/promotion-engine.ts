@@ -1,4 +1,5 @@
 import { PartnerContext } from '../domain/partner';
+import { toIsoStringInLocal } from './local-time';
 import { PromotionBoost, RewardCalculationResult } from '../domain/reward-result';
 import { UserContext } from '../domain/user';
 import { buildRuleContext, RuleDependencies } from '../rules/rule-context';
@@ -34,7 +35,7 @@ export class PromotionEngine {
       baseRewardRate: partner.baseRewardRate,
       appliedBoosts,
       finalRewardRate,
-      evaluatedAt: deps.clock.now().toISOString(),
+      evaluatedAt: toIsoStringInLocal(deps.clock.now()),
     };
   }
 }

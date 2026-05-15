@@ -19,7 +19,7 @@ describe('Error handling', () => {
 
     const app = createApp(
       createAppConfig(deps, {
-        clock: new FixedClock(new Date('2026-05-15T21:00:00.000Z')),
+        clock: new FixedClock(new Date(2026, 4, 15, 21, 0, 0)),
         engine: failingEngine,
       }),
     );

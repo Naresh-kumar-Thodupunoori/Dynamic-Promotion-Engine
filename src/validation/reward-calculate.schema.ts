@@ -16,7 +16,7 @@ export const CalculateRewardResponseSchema = z.object({
   baseRewardRate: z.number().min(0),
   appliedBoosts: z.array(PromotionBoostSchema),
   finalRewardRate: z.number().min(0),
-  evaluatedAt: z.string().datetime(),
+  evaluatedAt: z.string().datetime({ offset: true }),
 });
 
 export type CalculateRewardRequest = z.infer<typeof CalculateRewardRequestSchema>;

@@ -6,7 +6,7 @@ import { createDefaultRules } from '../../../src/rules/create-default-rules';
 describe('createDefaultRules + PromotionEngine', () => {
   it('applies all three rules when eligible', async () => {
     const repos = createRepositories();
-    const now = new Date('2026-05-15T21:00:00.000Z');
+    const now = new Date(2026, 4, 15, 21, 0, 0); // 21:00 local (flash window)
     const signedUpAt = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString();
 
     const user = { userId: 'u1', signedUpAt };
@@ -36,7 +36,7 @@ describe('createDefaultRules + PromotionEngine', () => {
 
   it('applies no rules for ineligible user', async () => {
     const repos = createRepositories();
-    const now = new Date('2026-05-15T14:00:00.000Z');
+    const now = new Date(2026, 4, 15, 14, 0, 0);
     const signedUpAt = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
     const user = { userId: 'u1', signedUpAt };

@@ -32,7 +32,8 @@ describe('Edge-case matrix', () => {
   }
 
   it('#1 new user + flash hour + pending order → all three boosts', async () => {
-    const { deps, app, fixedNow } = appAt('2026-05-15T21:00:00.000Z');
+    const flashHour = new Date(2026, 4, 15, 21, 0, 0);
+    const { deps, app, fixedNow } = appAt(flashHour.toISOString());
     await seedDatabase(deps, fixedNow);
 
     const ruleIds = await calculate(app, 'user-repeat-buyer-001');
@@ -40,7 +41,8 @@ describe('Edge-case matrix', () => {
   });
 
   it('#2 old user + flash hour + no order → flash only', async () => {
-    const { deps, app, fixedNow } = appAt('2026-05-15T21:00:00.000Z');
+    const flashHour = new Date(2026, 4, 15, 21, 0, 0);
+    const { deps, app, fixedNow } = appAt(flashHour.toISOString());
     await seedDatabase(deps, fixedNow);
 
     const ruleIds = await calculate(app, 'user-loyal-001');
@@ -48,7 +50,8 @@ describe('Edge-case matrix', () => {
   });
 
   it('#3 new user + noon + pending order → kickstart + deal closer', async () => {
-    const { deps, app, fixedNow } = appAt('2026-05-15T12:00:00.000Z');
+    const noon = new Date(2026, 4, 15, 12, 0, 0);
+    const { deps, app, fixedNow } = appAt(noon.toISOString());
     await seedDatabase(deps, fixedNow);
 
     const ruleIds = await calculate(app, 'user-repeat-buyer-001');
@@ -56,7 +59,8 @@ describe('Edge-case matrix', () => {
   });
 
   it('#4 old user + noon + no order → none', async () => {
-    const { deps, app, fixedNow } = appAt('2026-05-15T12:00:00.000Z');
+    const noon = new Date(2026, 4, 15, 12, 0, 0);
+    const { deps, app, fixedNow } = appAt(noon.toISOString());
     await seedDatabase(deps, fixedNow);
 
     const ruleIds = await calculate(app, 'user-loyal-001');
@@ -64,7 +68,8 @@ describe('Edge-case matrix', () => {
   });
 
   it('#5 invalid userId → 404', async () => {
-    const { deps, app, fixedNow } = appAt('2026-05-15T12:00:00.000Z');
+    const noon = new Date(2026, 4, 15, 12, 0, 0);
+    const { deps, app, fixedNow } = appAt(noon.toISOString());
     await seedDatabase(deps, fixedNow);
 
     const res = await request(app)
@@ -75,7 +80,7 @@ describe('Edge-case matrix', () => {
   });
 
   it('#6 empty userId in body → 400', async () => {
-    const { app } = appAt('2026-05-15T12:00:00.000Z');
+    const { app } = appAt(new Date(2026, 4, 15, 12, 0, 0).toISOString());
 
     const res = await request(app)
       .post('/api/v1/rewards/calculate')

@@ -40,7 +40,7 @@
 
 ### `FlashBoostRule`
 
-| Case | UTC hour | applies |
+| Case | Local hour | applies |
 |------|----------|---------|
 | 19:59 | 19 | no |
 | 20:00 | 20 | yes |
@@ -95,6 +95,8 @@ export class MockRule implements IRewardRule {
 ```
 
 ## Edge-case matrix (checklist)
+
+Implemented in `tests/integration/edge-case-matrix.test.ts`.
 
 | # | Scenario | Expected boosts |
 |---|----------|-----------------|

@@ -2,6 +2,8 @@
 
 Backend-only take-home: overlapping promotional rules applied to a base reward rate.
 
+**Start here:** [../README.md](../README.md) for setup, API usage, and how to add rules.
+
 ## Documents
 
 | Document | Purpose |

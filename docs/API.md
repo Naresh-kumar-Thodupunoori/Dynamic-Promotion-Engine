@@ -99,9 +99,9 @@ Idempotent: skips entities that already exist.
 ```json
 {
   "message": "Seed completed",
-  "usersCreated": 3,
+  "usersCreated": 4,
   "partnersCreated": 1,
-  "ordersCreated": 1
+  "ordersCreated": 3
 }
 ```
 
@@ -114,6 +114,7 @@ Idempotent: skips entities that already exist.
 | `user-new-001` | Signed up &lt; 24h ago |
 | `user-loyal-001` | Signed up &gt; 24h ago |
 | `user-deal-001` | Has pending gift card order |
+| `user-repeat-buyer-001` | Signed up 4h ago; 1 completed + 1 new pending order |
 
 | partnerId | baseRewardRate |
 |-----------|----------------|
@@ -122,6 +123,19 @@ Idempotent: skips entities that already exist.
 | orderId | Notes |
 |---------|--------|
 | `order-pending-001` | Pending order for `user-deal-001` |
+| `order-completed-repeat-001` | Completed first purchase for `user-repeat-buyer-001` |
+| `order-pending-repeat-002` | New pending order (repeat attempt) for `user-repeat-buyer-001` |
+
+**Postman — repeat buyer (all 3 boosts during 20:00–23:00 server local time):**
+
+```json
+{
+  "userId": "user-repeat-buyer-001",
+  "partnerId": "partner-alpha"
+}
+```
+
+Expect `new-user-kickstart` (+5%), `flash-boost` (+10%), `deal-closer` (+3%) on the **pending** order — completed orders do not block Deal Closer.
 
 ---
 
@@ -162,7 +176,7 @@ Computes base rate, applicable promotional boosts, final rate, and per-rule reas
 | `appliedBoosts[].boostRate` | number | Additive boost (e.g. `0.05`) |
 | `appliedBoosts[].reason` | string | Why this rule applied (or skipped rules omitted) |
 | `finalRewardRate` | number | `baseRewardRate + sum(boostRate)` |
-| `evaluatedAt` | string | ISO-8601 timestamp of evaluation |
+| `evaluatedAt` | string | ISO-8601 timestamp in the **server’s local timezone** (numeric offset, e.g. `+05:30`) |
 
 **Example — all rules apply**
 
@@ -180,7 +194,7 @@ Computes base rate, applicable promotional boosts, final rate, and per-rule reas
       "ruleId": "flash-boost",
       "ruleName": "Flash Boost",
       "boostRate": 0.1,
-      "reason": "Current time 21:00 UTC is within Flash Boost window (20:00–23:00 UTC)."
+      "reason": "Current time 21:00 local is within Flash Boost window (20:00–23:00 local time (Asia/Kolkata, end exclusive)) (+10%)."
     },
     {
       "ruleId": "deal-closer",
@@ -190,7 +204,7 @@ Computes base rate, applicable promotional boosts, final rate, and per-rule reas
     }
   ],
   "finalRewardRate": 0.2,
-  "evaluatedAt": "2026-05-15T21:00:00.000Z"
+  "evaluatedAt": "2026-05-15T21:00:00-04:00"
 }
 ```
 

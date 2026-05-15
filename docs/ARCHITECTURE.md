@@ -168,7 +168,7 @@ export class PromotionEngine {
 
 ### Flash Boost
 
-- Extract hour from `clock.now()` in **UTC** (document in README)
+- Extract hour from `clock.now()` in the **server’s local timezone** (`Date#getHours()`, IANA name via `Intl`)
 - Window: `[20:00, 23:00)` — 8 PM inclusive, 11 PM exclusive (avoids double-counting at midnight)
 - Reason includes current hour
 
@@ -211,12 +211,12 @@ Pass into controller. **No service locator / DI framework** — constructor inje
 | Sync `evaluate` unless I/O | Simpler; async only if repos async | All async for uniformity |
 | In-memory repos | Assignment constraint | Same interfaces → swap for DB later |
 | `IClock` | Test time windows without `jest.useFakeTimers` globally | Pass `evaluatedAt` in request — couples API to tests |
-| UTC for Flash Boost | Deterministic in CI | Partner timezone in `PartnerContext` — more realistic |
+| System local time for Flash Boost | Matches host `TZ` / OS settings | Per-partner `timezone` in `PartnerContext` — more realistic for global partners |
 
 ## Interviewer discussion points
 
 1. **Stacking vs best-of vs cap** — why additive; when product would change
-2. **Timezone** — user vs partner vs server UTC
+2. **Timezone** — user vs partner vs server local vs explicit `TZ` env
 3. **Idempotency** — calculate is read-only; safe to retry
 4. **Rule ordering** — display order vs math (additive: order irrelevant)
 5. **Async rules** — external promo service; engine already supports `await`
@@ -236,7 +236,7 @@ Pass into controller. **No service locator / DI framework** — constructor inje
 | Area | Risk | Mitigation |
 |------|------|------------|
 | 24h boundary | Off-by-one ms | Use `<` not `<=`; test exact boundary |
-| Timezone | Flash rule wrong in prod | Document UTC; or `partner.timezone` |
+| Timezone | Flash rule wrong if `TZ` misconfigured | Document server local time; or `partner.timezone` |
 | Pending vs failed payment | Wrong boost | Enum `paymentStatus`; test `failed` |
 | Rate units | 5 vs 0.05 | Consistent decimals in domain; validate `0 <= rate <= 1` in Zod |
 | Floating point | `0.1 + 0.2` | Round display to 4 decimals; or use integer basis points internally |

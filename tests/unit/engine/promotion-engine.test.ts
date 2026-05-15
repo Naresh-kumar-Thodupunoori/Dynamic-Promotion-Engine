@@ -1,5 +1,6 @@
 import { createRepositories } from '../../../src/data/app-dependencies';
 import { FixedClock } from '../../../src/engine/clock';
+import { toIsoStringInLocal } from '../../../src/engine/local-time';
 import { PromotionEngine } from '../../../src/engine/promotion-engine';
 import { IRewardRule, RuleContext, RuleEvaluationResult } from '../../../src/rules/types';
 import { MockRule } from '../../helpers/mock-rule';
@@ -15,12 +16,13 @@ describe('PromotionEngine', () => {
     baseRewardRate: 0.02,
   };
 
-  const evaluatedAt = '2026-05-15T21:00:00.000Z';
+  const fixedNow = new Date(2026, 4, 15, 21, 0, 0);
+  const evaluatedAt = toIsoStringInLocal(fixedNow);
 
   function createDeps() {
     const repos = createRepositories();
     return {
-      clock: new FixedClock(new Date(evaluatedAt)),
+      clock: new FixedClock(fixedNow),
       giftCardOrders: repos.giftCardOrders,
     };
   }

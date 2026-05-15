@@ -255,11 +255,11 @@ PromotionEngine
 
 ### Tasks
 
-- [ ] Unit: every rule + engine + pure helpers
-- [ ] Integration: API end-to-end with seeded data
-- [ ] Edge-case matrix (see [TESTING.md](./TESTING.md))
-- [ ] Root `README.md`: setup, API example, architecture summary, how to add a rule
-- [ ] Document data APIs + `POST /api/v1/admin/seed` in README (routes from Phase 1)
+- [x] Unit: every rule + engine + pure helpers
+- [x] Integration: API end-to-end with seeded data
+- [x] Edge-case matrix (see [TESTING.md](./TESTING.md))
+- [x] Root `README.md`: setup, API example, architecture summary, how to add a rule
+- [x] Document data APIs + `POST /api/v1/admin/seed` in README (routes from Phase 1)
 
 ### Coverage targets (pragmatic)
 

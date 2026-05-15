@@ -4,11 +4,12 @@ import { createAppConfig } from '../../src/app-config';
 import { createRepositories } from '../../src/data/app-dependencies';
 import { seedDatabase } from '../../src/data/in-memory/seed';
 import { FixedClock } from '../../src/engine/clock';
+import { toIsoStringInLocal } from '../../src/engine/local-time';
 import { CalculateRewardResponseSchema } from '../../src/validation/reward-calculate.schema';
 
 describe('POST /api/v1/rewards/calculate', () => {
-  const evaluatedAt = '2026-05-15T21:00:00.000Z';
-  const fixedNow = new Date(evaluatedAt);
+  const fixedNow = new Date(2026, 4, 15, 21, 0, 0); // 21:00 local (flash window)
+  const evaluatedAt = toIsoStringInLocal(fixedNow);
 
   function createTestApp() {
     const deps = createRepositories();
@@ -162,10 +163,10 @@ describe('POST /api/v1/rewards/calculate', () => {
 
     it('returns no boosts for loyal user outside flash window', async () => {
       const deps = createRepositories();
-      await seedDatabase(deps, new Date('2026-05-15T14:00:00.000Z'));
+      await seedDatabase(deps, new Date(2026, 4, 15, 14, 0, 0));
       const app = createApp(
         createAppConfig(deps, {
-          clock: new FixedClock(new Date('2026-05-15T14:00:00.000Z')),
+          clock: new FixedClock(new Date(2026, 4, 15, 14, 0, 0)),
         }),
       );
 
