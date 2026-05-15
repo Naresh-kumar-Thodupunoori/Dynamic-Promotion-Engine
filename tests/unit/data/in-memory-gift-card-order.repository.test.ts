@@ -1,3 +1,4 @@
+import { ConflictError } from '../../../src/api/errors';
 import { InMemoryGiftCardOrderRepository } from '../../../src/data/in-memory/in-memory-gift-card-order.repository';
 
 describe('InMemoryGiftCardOrderRepository', () => {
@@ -13,6 +14,13 @@ describe('InMemoryGiftCardOrderRepository', () => {
     await repo.create(order);
 
     expect(await repo.findById('order-1')).toEqual(order);
+  });
+
+  it('throws ConflictError on duplicate create', async () => {
+    const repo = new InMemoryGiftCardOrderRepository();
+    await repo.create(order);
+
+    await expect(repo.create(order)).rejects.toThrow(ConflictError);
   });
 
   it('finds orders by userId', async () => {
@@ -42,9 +50,9 @@ describe('seedDatabase', () => {
     const fixedNow = new Date('2026-05-15T12:00:00.000Z');
 
     const first = await seedDatabase(deps, fixedNow);
-    expect(first.usersCreated).toBe(3);
+    expect(first.usersCreated).toBe(4);
     expect(first.partnersCreated).toBe(1);
-    expect(first.ordersCreated).toBe(1);
+    expect(first.ordersCreated).toBe(3);
 
     const second = await seedDatabase(deps, fixedNow);
     expect(second.usersCreated).toBe(0);

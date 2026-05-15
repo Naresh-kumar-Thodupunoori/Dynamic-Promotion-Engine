@@ -80,6 +80,86 @@ describe('POST /api/v1/rewards/calculate', () => {
       expect(body.finalRewardRate).toBeCloseTo(0.2);
     });
 
+    it('applies deal-closer for repeat buyer with completed order and new pending order', async () => {
+      const deps = createRepositories();
+      await seedDatabase(deps, fixedNow);
+      const app = createApp(
+        createAppConfig(deps, { clock: new FixedClock(fixedNow) }),
+      );
+
+      const ordersRes = await request(app).get(
+        '/api/v1/users/user-repeat-buyer-001/gift-card-orders',
+      );
+      expect(ordersRes.body.orders).toHaveLength(2);
+      expect(
+        ordersRes.body.orders.some(
+          (o: { paymentStatus: string }) => o.paymentStatus === 'completed',
+        ),
+      ).toBe(true);
+      expect(
+        ordersRes.body.orders.some(
+          (o: { paymentStatus: string }) => o.paymentStatus === 'pending',
+        ),
+      ).toBe(true);
+
+      const response = await request(app)
+        .post('/api/v1/rewards/calculate')
+        .send({
+          userId: 'user-repeat-buyer-001',
+          partnerId: 'partner-alpha',
+        });
+
+      expect(response.status).toBe(200);
+      const body = CalculateRewardResponseSchema.parse(response.body);
+      expect(body.appliedBoosts.map((b) => b.ruleId).sort()).toEqual([
+        'deal-closer',
+        'flash-boost',
+        'new-user-kickstart',
+      ]);
+      expect(body.appliedBoosts.find((b) => b.ruleId === 'deal-closer')?.reason).toContain(
+        'order-pending-repeat-002',
+      );
+      expect(body.finalRewardRate).toBeCloseTo(0.2);
+    });
+
+    it('does not apply deal-closer when only completed orders exist (4h signup)', async () => {
+      const signedUpAt = new Date(fixedNow.getTime() - 4 * 60 * 60 * 1000).toISOString();
+      const app = createTestApp();
+
+      await request(app)
+        .post('/api/v1/users')
+        .send({ userId: 'user-completed-only', signedUpAt });
+
+      await request(app)
+        .post('/api/v1/partners')
+        .send({ partnerId: 'partner-test-2', baseRewardRate: 0.02 });
+
+      await request(app)
+        .post('/api/v1/gift-card-orders')
+        .send({
+          orderId: 'order-first-completed',
+          userId: 'user-completed-only',
+          createdAt: signedUpAt,
+          paymentStatus: 'completed',
+        });
+
+      const response = await request(app)
+        .post('/api/v1/rewards/calculate')
+        .send({
+          userId: 'user-completed-only',
+          partnerId: 'partner-test-2',
+        });
+
+      expect(response.status).toBe(200);
+      const body = CalculateRewardResponseSchema.parse(response.body);
+      expect(body.appliedBoosts.map((b) => b.ruleId).sort()).toEqual([
+        'flash-boost',
+        'new-user-kickstart',
+      ]);
+      expect(body.appliedBoosts.some((b) => b.ruleId === 'deal-closer')).toBe(false);
+      expect(body.finalRewardRate).toBeCloseTo(0.17);
+    });
+
     it('returns no boosts for loyal user outside flash window', async () => {
       const deps = createRepositories();
       await seedDatabase(deps, new Date('2026-05-15T14:00:00.000Z'));

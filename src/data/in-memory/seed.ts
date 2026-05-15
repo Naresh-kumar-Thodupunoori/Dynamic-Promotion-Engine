@@ -33,6 +33,11 @@ export async function seedDatabase(
       signedUpAt: new Date(now.getTime() - 7 * MS_PER_DAY).toISOString(),
       displayName: 'Deal User',
     },
+    {
+      userId: 'user-repeat-buyer-001',
+      signedUpAt: new Date(now.getTime() - 4 * MS_PER_HOUR).toISOString(),
+      displayName: 'Repeat Buyer',
+    },
   ];
 
   for (const user of users) {
@@ -53,14 +58,31 @@ export async function seedDatabase(
     partnersCreated += 1;
   }
 
-  const order = {
-    orderId: 'order-pending-001',
-    userId: 'user-deal-001',
-    createdAt: new Date(now.getTime() - MS_PER_HOUR).toISOString(),
-    paymentStatus: 'pending' as const,
-  };
+  const orders = [
+    {
+      orderId: 'order-pending-001',
+      userId: 'user-deal-001',
+      createdAt: new Date(now.getTime() - MS_PER_HOUR).toISOString(),
+      paymentStatus: 'pending' as const,
+    },
+    {
+      orderId: 'order-completed-repeat-001',
+      userId: 'user-repeat-buyer-001',
+      createdAt: new Date(now.getTime() - 3 * MS_PER_HOUR).toISOString(),
+      paymentStatus: 'completed' as const,
+    },
+    {
+      orderId: 'order-pending-repeat-002',
+      userId: 'user-repeat-buyer-001',
+      createdAt: new Date(now.getTime() - 30 * 60 * 1000).toISOString(),
+      paymentStatus: 'pending' as const,
+    },
+  ];
 
-  if (!(await deps.giftCardOrders.findById(order.orderId))) {
+  for (const order of orders) {
+    if (await deps.giftCardOrders.findById(order.orderId)) {
+      continue;
+    }
     await deps.giftCardOrders.create(order);
     ordersCreated += 1;
   }

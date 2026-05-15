@@ -54,5 +54,16 @@ describe('DealCloserRule', () => {
     ]);
     const result = await rule.evaluate(ctx);
     expect(result.applies).toBe(true);
+    expect(result.reason).toContain('o2');
+  });
+
+  it('applies for repeat buyer: first order completed, second order pending', async () => {
+    const ctx = await contextWithOrders([
+      { orderId: 'order-completed-repeat-001', paymentStatus: 'completed' },
+      { orderId: 'order-pending-repeat-002', paymentStatus: 'pending' },
+    ]);
+    const result = await rule.evaluate(ctx);
+    expect(result.applies).toBe(true);
+    expect(result.reason).toContain('order-pending-repeat-002');
   });
 });

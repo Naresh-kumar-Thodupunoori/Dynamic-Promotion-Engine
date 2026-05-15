@@ -61,6 +61,19 @@ describe('Data API', () => {
       expect(getRes.status).toBe(200);
       expect(getRes.body.baseRewardRate).toBe(0.03);
     });
+
+    it('returns 404 for unknown partner', async () => {
+      const res = await request(app).get('/api/v1/partners/unknown-partner');
+      expect(res.status).toBe(404);
+      expect(res.body.error).toContain('Partner not found');
+    });
+
+    it('returns 409 on duplicate partner', async () => {
+      const body = { partnerId: 'partner-dup', baseRewardRate: 0.02 };
+      await request(app).post('/api/v1/partners').send(body);
+      const res = await request(app).post('/api/v1/partners').send(body);
+      expect(res.status).toBe(409);
+    });
   });
 
   describe('gift-card-orders', () => {
@@ -106,6 +119,31 @@ describe('Data API', () => {
         });
       expect(res.status).toBe(404);
     });
+
+    it('returns 404 for unknown order', async () => {
+      const res = await request(app).get('/api/v1/gift-card-orders/unknown-order');
+      expect(res.status).toBe(404);
+      expect(res.body.error).toContain('Gift card order not found');
+    });
+
+    it('returns 404 when listing orders for unknown user', async () => {
+      const res = await request(app).get('/api/v1/users/unknown-user/gift-card-orders');
+      expect(res.status).toBe(404);
+      expect(res.body.error).toContain('User not found');
+    });
+
+    it('returns 409 on duplicate order', async () => {
+      const body = {
+        orderId: 'order-dup',
+        userId: 'user-order-owner',
+        createdAt,
+        paymentStatus: 'pending' as const,
+      };
+      await request(app).post('/api/v1/gift-card-orders').send(body);
+      const res = await request(app).post('/api/v1/gift-card-orders').send(body);
+      expect(res.status).toBe(409);
+      expect(res.body.error).toContain('order-dup');
+    });
   });
 
   describe('admin seed', () => {
@@ -115,7 +153,8 @@ describe('Data API', () => {
 
       const res = await request(seedApp).post('/api/v1/admin/seed');
       expect(res.status).toBe(200);
-      expect(res.body.usersCreated).toBe(3);
+      expect(res.body.usersCreated).toBe(4);
+      expect(res.body.ordersCreated).toBe(3);
 
       const userRes = await request(seedApp).get('/api/v1/users/user-new-001');
       expect(userRes.status).toBe(200);
