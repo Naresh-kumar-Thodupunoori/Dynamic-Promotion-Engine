@@ -1,10 +1,11 @@
 import request from 'supertest';
 import { createApp } from '../../src/app';
+import { createAppConfig } from '../../src/app-config';
 import { createRepositories } from '../../src/data/app-dependencies';
 
 describe('Data API', () => {
   const deps = createRepositories();
-  const app = createApp(deps);
+  const app = createApp(createAppConfig(deps));
 
   const signedUpAt = '2026-05-15T10:00:00.000Z';
   const createdAt = '2026-05-15T11:00:00.000Z';
@@ -110,7 +111,7 @@ describe('Data API', () => {
   describe('admin seed', () => {
     it('POST /admin/seed loads demo fixtures', async () => {
       const seedDeps = createRepositories();
-      const seedApp = createApp(seedDeps);
+      const seedApp = createApp(createAppConfig(seedDeps));
 
       const res = await request(seedApp).post('/api/v1/admin/seed');
       expect(res.status).toBe(200);

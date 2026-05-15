@@ -189,11 +189,11 @@ PromotionEngine
 
 ### Tasks
 
-- [ ] `NewUserKickstartRule` in `src/rules/new-user-kickstart.rule.ts`
-- [ ] `FlashBoostRule` in `src/rules/flash-boost.rule.ts`
-- [ ] `DealCloserRule` in `src/rules/deal-closer.rule.ts`
-- [ ] `createDefaultRules(deps)` factory in `src/rules/index.ts`
-- [ ] Unit tests per rule with frozen clock and seeded repos
+- [x] `NewUserKickstartRule` in `src/rules/new-user-kickstart.rule.ts`
+- [x] `FlashBoostRule` in `src/rules/flash-boost.rule.ts`
+- [x] `DealCloserRule` in `src/rules/deal-closer.rule.ts`
+- [x] `createDefaultRules()` factory in `src/rules/create-default-rules.ts`
+- [x] Unit tests per rule with frozen clock and seeded repos
 
 ### Edge cases to test
 
@@ -233,11 +233,11 @@ PromotionEngine
 
 ### Tasks
 
-- [ ] Zod schemas for calculate request/response in `src/validation/`
-- [ ] Reward controller + route in `src/api/`
-- [ ] Load user/partner from repos; 404 if missing
-- [ ] Wire engine + `createDefaultRules(deps)` in composition root (`src/app.ts` or `src/container.ts`)
-- [ ] Integration tests with `supertest` (use seeded or HTTP-created fixtures from Phase 1)
+- [x] Zod schemas for calculate request/response in `src/validation/`
+- [x] Reward controller + route in `src/api/`
+- [x] Load user/partner from repos; 404 if missing
+- [x] Wire engine + `createDefaultRules()` in composition root (`src/app-config.ts`)
+- [x] Integration tests with `supertest` (use seeded or HTTP-created fixtures from Phase 1)
 
 ### Exit criteria
 

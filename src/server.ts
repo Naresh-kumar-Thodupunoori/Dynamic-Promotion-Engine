@@ -1,4 +1,5 @@
 import { createApp } from './app';
+import { createAppConfig } from './app-config';
 import { createRepositories } from './data/app-dependencies';
 import { seedDatabase } from './data/in-memory/seed';
 import { getPort, shouldSeedOnStartup } from './config/env';
@@ -11,7 +12,7 @@ async function main(): Promise<void> {
     console.log('Startup seed loaded');
   }
 
-  const app = createApp(deps);
+  const app = createApp(createAppConfig(deps));
   const port = getPort();
 
   app.listen(port, () => {
